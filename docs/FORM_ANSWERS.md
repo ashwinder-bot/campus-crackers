@@ -15,7 +15,7 @@
 | 9 | Main AI tool and model | OpenAI API: `gpt-4o-mini` (answer generation) and `text-embedding-3-small` (embeddings), with ChromaDB retrieval. Implemented and tested with stand-ins, **not yet run against the live API** (no key during development). Code written with Claude Code (Claude Sonnet 5.5). |
 | 10 | Number of prompts in final solution | **2** (the v2 system prompt + the follow-up query-rewrite prompt). The shared user-message template is scaffolding and is not counted. |
 | 11 | Prototype link | **[ ]** — none exists yet; see "What's left" |
-| 12 | Git repository link | **[ ]** — repo is committed locally; see "What's left" |
+| 12 | Git repository link | https://github.com/ashwinder-bot/campus-crackers *(public; opens without login)* |
 | 13 | Reel link | **[ ]** — upload `docs/CampusCrackers_Reel.mp4`, set "Anyone with the link can view" |
 | 14 | Reel length (seconds) | **102** |
 | 15 | Supporting document type | **Technical report** |
@@ -54,7 +54,7 @@ The evaluation corpus uses 7 clearly-labelled SYNTHETIC documents; they are not 
 
 ## What's left (needs you)
 1. **Team details:** Q1–Q7, Q22 and the contribution table (Milestone 2, section 7).
-2. **GitHub link (Q12):** the code is committed locally. Publishing needs a decision from you: which account and public vs private (the form needs "anyone with the link").
+2. ~~GitHub link (Q12)~~ — done: https://github.com/ashwinder-bot/campus-crackers (public).
 3. **Prototype link (Q11):** needs hosting (e.g. Vercel + Render). Without an OpenAI key, a hosted copy can only run in the same offline-demo mode as the reel (`docs/reel/reel_server.py`), and should say so on screen.
 4. **OpenAI key + one real run** would let you move Q19 to "All modules working" and fill in the real comparison. Without it nothing in the form is false, but several results stay "not run".
 5. **Reel:** upload the MP4 and set sharing. If your course requires a human presenter or bans AI voice, re-record using `REEL_SCRIPT.md`.
