@@ -17,3 +17,4 @@ frontend/tsconfig.tsbuildinfo
 docs/*.mp4
 docs/reel/audio/
 docs/reel/node_modules/
+docs/private/

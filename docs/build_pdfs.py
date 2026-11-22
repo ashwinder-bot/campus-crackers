@@ -52,24 +52,31 @@ table { border-collapse: collapse; width: 100%; margin: 6pt 0; font-size: 8pt; t
 th, td { border: 1px solid #d5daea; padding: 3pt 4pt; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
 th { background: #f6f7fb; } blockquote { margin: 6pt 0; padding: 5pt 9pt; background: #fff7e6; border-left: 3px solid #b45309; }
 tr { page-break-inside: avoid; }
+.ct td:nth-child(1), .ct th:nth-child(1) { white-space: nowrap; overflow-wrap: normal; }
+.ct td:nth-child(2) { min-width: 90px; }
 .tt td:nth-child(1), .tt td:nth-child(2), .tt td:nth-child(3), .tt td:nth-child(7), .tt th { white-space: nowrap; overflow-wrap: normal; }
 .tt td:nth-child(4), .tt td:nth-child(5), .tt td:nth-child(6) { width: 26%; }"""
 
 
-def render(name: str, out: str) -> None:
-    text = (HERE / f"{name}.md").read_text(encoding="utf-8")
+def render(name: str, out: str, src: Path = HERE, dest: Path = OUT) -> None:
+    text = (src / f"{name}.md").read_text(encoding="utf-8")
     if "<!--TEST_TABLE-->" in text:
         t = (HERE / "TEST_TABLE.md").read_text(encoding="utf-8").split("\n", 1)[1]
         text = text.replace("<!--TEST_TABLE-->", '<div class="tt" markdown="1">\n\n' + t + "\n\n</div>")
     html = markdown.markdown(text, extensions=["tables", "sane_lists", "md_in_html"]).replace("<!--ARCH_DIAGRAM-->", SVG)
     page = f"<!doctype html><html><head><meta charset='utf-8'><style>{CSS}</style></head><body>{html}</body></html>"
-    h = OUT / f"{out}.html"
+    h = dest / f"{out}.html"
     h.write_text(page, encoding="utf-8")
-    subprocess.run([shutil.which("weasyprint") or str(Path.home() / ".local/bin/weasyprint"), str(h), str(OUT / f"{out}.pdf")], check=True,
+    subprocess.run([shutil.which("weasyprint") or str(Path.home() / ".local/bin/weasyprint"), str(h), str(dest / f"{out}.pdf")], check=True,
                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     h.unlink()
-    print("wrote", OUT / f"{out}.pdf")
+    print("wrote", dest / f"{out}.pdf")
 
 
-render("TECHNICAL_REPORT", "CampusCrackers_TechnicalReport")
-render("MILESTONE2", "CampusCrackers_Milestone2")
+if "--private" in sys.argv:  # Milestone 2 with the real contribution table (enrollment numbers): never committed
+    priv = HERE / "private"
+    (priv / "pdf").mkdir(exist_ok=True)
+    render("MILESTONE2", "CampusCrackers_Milestone2", priv, priv / "pdf")
+else:
+    render("TECHNICAL_REPORT", "CampusCrackers_TechnicalReport")
+    render("MILESTONE2", "CampusCrackers_Milestone2")

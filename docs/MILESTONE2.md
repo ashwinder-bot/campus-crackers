@@ -50,11 +50,15 @@ See the Technical Report, section 6. Main ones: never run against OpenAI; no OCR
 
 ## 7. Contribution table
 
+<div class="ct" markdown="1">
+
 | Enrollment number | Name | Task |
 |---|---|---|
 | [ ] | [ ] | [e.g. prompt design and system prompt] |
 | [ ] | [ ] | [e.g. testing and iteration log] |
 | [ ] | [ ] | [e.g. backend / RAG pipeline] |
 | [ ] | [ ] | [e.g. frontend, reel] |
+
+</div>
 
 *All team members must agree with this table (form question 24).*
