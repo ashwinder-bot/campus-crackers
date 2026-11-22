@@ -140,3 +140,22 @@ def test_gate_failure_reported_even_when_not_enforced(pipeline, seeded, db):
     assert r.gate_failure == "unsupported_numbers" and r.status == "answered"
     r2 = run(pipeline, "Students need 75% attendance [S1].", db=db, enforce=False)
     assert r2.gate_failure is None
+
+
+def test_snippet_is_the_supporting_sentence_not_the_chunk_start():
+    from app.services.rag.pipeline import best_snippet
+    chunk = "[SYNTHETIC banner. Fictional values.]\n\n4. Re-evaluation. A student may request re-evaluation within 5 days by paying Rs 1,500 per course.\nOther rules follow."
+    s = best_snippet(chunk, "You can request re-evaluation by paying Rs 1,500 per course [S1].")
+    assert "Rs 1,500" in s and "SYNTHETIC banner" not in s
+
+
+def test_snippet_falls_back_to_chunk_start_and_is_truncated():
+    from app.services.rag.pipeline import best_snippet
+    assert best_snippet("Alpha beta gamma.", "zzz yyy") == "Alpha beta gamma."
+    assert len(best_snippet("word " * 200, "word")) <= 240
+
+
+def test_citation_snippet_comes_from_the_cited_chunk(pipeline, seeded, db):
+    r = run(pipeline, "Students need a minimum of 75% attendance to appear in the exam [S1].", db=db)
+    snippet = r.citations[0].snippet
+    assert "75%" in snippet and snippet.split()[0] in {w for c in r.retrieved for w in c.text.split()}

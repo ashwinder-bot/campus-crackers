@@ -164,7 +164,7 @@ All under `/api`. Interactive docs: `http://localhost:8000/docs`. 🔒 = admin H
 ## Testing
 
 ```bash
-cd backend  && .venv/bin/python -m pytest                      # 84 tests
+cd backend  && .venv/bin/python -m pytest                      # 87 tests
 cd frontend && npm test && npm run lint && npx tsc --noEmit    # 23 tests
 ```
 
@@ -174,7 +174,7 @@ Backend tests cover ingestion, chunking, loaders (PDF/DOCX/TXT), retrieval and t
 
 | Verified | Not verified |
 |---|---|
-| 84 backend tests (Python 3.12 and 3.14), 23 frontend tests, lint, typecheck, production build | Any call to OpenAI (embeddings or answers) |
+| 87 backend tests (Python 3.12 and 3.14), 23 frontend tests, lint, typecheck, production build | Any call to OpenAI (embeddings or answers) |
 | Real fetching/parsing of two Bennett pages and linked PDFs; 8 documents indexed | Retrieval quality with real embeddings; the 0.35 threshold |
 | Live HTTP: chat, CORS, admin auth, uploads, feedback, analytics (scripted LLM) | Any prompt-comparison result (none exist yet) |
 | Evaluation harness end to end with a mock LLM | How the UI looks in a browser (layout checked by tests only) |

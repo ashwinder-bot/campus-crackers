@@ -58,7 +58,7 @@ A fourth, small prompt rewrites follow-up questions into standalone search queri
 ## 5. Test results
 
 ### 5.1 Automated test suites (all executed)
-* Backend: **84 tests pass** (Python 3.14; the first 83 also pass on Python 3.12). They cover ingestion, chunking, PDF/DOCX/TXT loaders, retrieval and thresholds, classification, the refusal gates, citation-to-chunk mapping, prompt-injection handling, auth, feedback, analytics arithmetic, a thread-safety regression, and the integrity of the evaluation dataset (every gold fact must exist in its source document).
+* Backend: **87 tests pass** (on both Python 3.12 and 3.14). They cover ingestion, chunking, PDF/DOCX/TXT loaders, retrieval and thresholds, classification, the refusal gates, citation-to-chunk mapping, prompt-injection handling, auth, feedback, analytics arithmetic, a thread-safety regression, citation-snippet selection, and the integrity of the evaluation dataset (every gold fact must exist in its source document).
 * Frontend: **23 tests pass** (chat, citations, errors/retry, history, feedback, Knowledge Base filters, admin flows); ESLint, TypeScript and the production build are clean.
 * These use a scripted fake LLM and an offline word-matching embedder. **They prove the plumbing and gates; they do not measure answer quality.**
 

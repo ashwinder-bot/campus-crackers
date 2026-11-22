@@ -1,6 +1,6 @@
 {
   "meta": {
-    "created_utc": "2026-11-22T12:54:02+00:00",
+    "created_utc": "2026-11-22T13:20:20+00:00",
     "embedder": "hash-lexical (offline, not semantic)",
     "llm": "deterministic extractive mock (not a real model)",
     "threshold": 0.25,

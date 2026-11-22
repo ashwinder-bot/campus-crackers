@@ -52,6 +52,23 @@ class RagResult:
     gate_failure: str | None = None  # what the validator would reject, even when enforce=False
 
 
+def _words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9]+", text.lower()) if len(w) > 3}
+
+
+def best_snippet(chunk_text: str, answer: str, limit: int = 240) -> str:
+    """The sentence of the cited chunk that best supports the answer (not just the chunk's first words),
+    so the source card shows the evidence. Falls back to the start of the chunk if nothing overlaps."""
+    flat = " ".join(chunk_text.split())
+    aw = _words(answer)
+    best, score = flat, 0
+    for sent in re.split(r"(?<=[.!?])\s+", flat):
+        sc = len(aw & _words(sent))
+        if sc > score:
+            best, score = sent, sc
+    return best[:limit]
+
+
 def _pointer(db: Session, category: str) -> str:
     """Pointer to an indexed official page for the relevant department, or ''."""
     dept = _POINTER_DEPT.get(category)
@@ -158,7 +175,7 @@ class RagPipeline:
         res.citations = [
             Citation(id=sid, document_id=by_id[sid].document_id, title=str(by_id[sid].metadata.get("title", "Untitled")),
                      url=by_id[sid].metadata.get("source_url"), page=by_id[sid].metadata.get("page"),
-                     snippet=by_id[sid].text[:240].replace("\n", " "), score=round(by_id[sid].score, 4))
+                     snippet=best_snippet(by_id[sid].text, answer), score=round(by_id[sid].score, 4))
             for sid in v.cited_ids
         ]
         return res

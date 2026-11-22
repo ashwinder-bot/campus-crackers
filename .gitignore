@@ -14,3 +14,6 @@ evaluation/results/SWEEP_LEXICAL_*
 .pytest_cache/
 frontend/.next/
 frontend/tsconfig.tsbuildinfo
+docs/*.mp4
+docs/reel/audio/
+docs/reel/node_modules/

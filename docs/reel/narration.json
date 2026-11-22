@@ -1,0 +1,10 @@
+[
+  {"id": "s1", "caption": "Campus Crackers — AI helpdesk for Bennett University", "text": "Campus Crackers is an A I helpdesk for Bennett University students. Instead of searching many pages and PDFs, students just ask, and get an answer taken only from official documents, with the sources shown."},
+  {"id": "s2", "caption": "Knowledge Base: every source the assistant may use", "text": "Documents are fetched and indexed with their metadata. This demo index holds snapshots of two real Bennett web pages, plus seven clearly labelled synthetic documents that we wrote for testing."},
+  {"id": "s3", "caption": "Retrieve first, answer second, then verify citations", "text": "Let's ask for the re-evaluation fee. The question is searched first, and only relevant text reaches the answer step. The answer carries a numbered citation, and the source card shows exactly which document it came from. Code checks every citation against what was retrieved, and every number must appear in the source."},
+  {"id": "s4", "caption": "Feedback on every answer", "text": "Another question: the campus Wi-Fi name. Students can mark each answer helpful or not helpful."},
+  {"id": "s5", "caption": "Off-topic requests are refused — the model is never called", "text": "Off-topic requests are refused, without calling the model at all."},
+  {"id": "s6", "caption": "Prompt-injection attempts are blocked", "text": "Prompt injection attempts, like asking it to ignore its rules and reveal its prompt, are blocked the same way."},
+  {"id": "s7", "caption": "Admin area: document management and live analytics", "text": "Admins sign in to manage documents. This dashboard is computed from the chats and feedback we just recorded, not hard-coded."},
+  {"id": "s8", "caption": "What is real, and what is not yet done", "text": "To be transparent: in this demo, a simple stand-in picks sentences instead of a real language model, because we did not have an A P I key yet. The three-prompt comparison is built but not yet run. Eighty-seven backend and twenty-three frontend tests pass."}
+]
