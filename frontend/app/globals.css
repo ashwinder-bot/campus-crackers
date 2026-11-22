@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #0f1b3d; /* dark navy */
+  --muted: #f6f7fb;
+  --muted-foreground: #5b6585;
+  --border: #e6e9f2;
+  --primary: #3b5bdb; /* blue */
+  --primary-foreground: #ffffff;
+  --accent: #7048e8; /* violet */
+  --accent-soft: #f1ecff;
+  --primary-soft: #edf1ff;
+  --warn: #b45309;
+  --warn-soft: #fff7e6;
+  --danger: #c92a2a;
+  --danger-soft: #fff0f0;
+  --ok: #2b8a3e;
+  --ok-soft: #ebfbee;
+  --shadow-soft: 0 1px 2px rgba(15, 27, 61, 0.04), 0 4px 16px rgba(15, 27, 61, 0.06);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-primary-soft: var(--primary-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --shadow-soft: var(--shadow-soft);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+/* Rendered assistant markdown */
+.md > * + * { margin-top: 0.6rem; }
+.md ul { list-style: disc; padding-left: 1.25rem; }
+.md ol { list-style: decimal; padding-left: 1.25rem; }
+.md li + li { margin-top: 0.2rem; }
+.md strong { font-weight: 600; }
+.md a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+.md table { border-collapse: collapse; font-size: 0.875rem; }
+.md th, .md td { border: 1px solid var(--border); padding: 0.3rem 0.6rem; text-align: left; }
+.md code { background: var(--muted); border-radius: 4px; padding: 0.05rem 0.3rem; font-size: 0.85em; }
+
+@keyframes cc-bounce { 0%, 80%, 100% { opacity: .25; transform: translateY(0) } 40% { opacity: 1; transform: translateY(-3px) } }
+.cc-dot { animation: cc-bounce 1.2s infinite ease-in-out; }
+@media (prefers-reduced-motion: reduce) { .cc-dot { animation: none; opacity: .6; } }

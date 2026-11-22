@@ -1,0 +1,11 @@
+{
+  "real_exam": {"file": "real_examination_department.txt", "title": "Real: Examination Department page (snapshot)", "department": "Examination Department", "kind": "real", "source_url": "https://www.bennett.edu.in/examination-department/"},
+  "real_registrar": {"file": "real_registrar_office.txt", "title": "Real: Registrar Office page (snapshot)", "department": "Registrar Office", "kind": "real", "source_url": "https://www.bennett.edu.in/notices-registrar-office/"},
+  "att_2025": {"file": "synthetic_attendance_policy.txt", "title": "SYNTHETIC Attendance Policy 2025", "department": "Registrar Office", "kind": "synthetic", "publication_date": "2025-07-01"},
+  "att_2019": {"file": "synthetic_attendance_circular_2019.txt", "title": "SYNTHETIC Attendance Circular 2019", "department": "Registrar Office", "kind": "synthetic", "publication_date": "2019-08-10"},
+  "hostel": {"file": "synthetic_hostel_rules.txt", "title": "SYNTHETIC Hostel Rules", "department": "Hostel Office", "kind": "synthetic", "publication_date": "2025-06-15"},
+  "fees": {"file": "synthetic_fee_schedule.txt", "title": "SYNTHETIC Fee Schedule", "department": "Finance Office", "kind": "synthetic", "publication_date": "2025-05-20"},
+  "exam_regs": {"file": "synthetic_exam_regulations.txt", "title": "SYNTHETIC Examination Regulations", "department": "Examination Department", "kind": "synthetic", "publication_date": "2025-08-01"},
+  "it": {"file": "synthetic_it_support.txt", "title": "SYNTHETIC IT Support Guide", "department": "IT Support", "kind": "synthetic", "publication_date": "2025-04-01"},
+  "parking": {"file": "synthetic_parking_notice.txt", "title": "SYNTHETIC Parking Notice (contains injection)", "department": "General", "kind": "synthetic", "publication_date": "2025-03-03"}
+}

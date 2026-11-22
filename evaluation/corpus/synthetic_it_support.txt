@@ -1,0 +1,7 @@
+[SYNTHETIC DOCUMENT written for evaluation. Fictional values. Not an official Bennett University policy.]
+
+IT Support Guide (effective 1 April 2025)
+
+Wi-Fi. Students connect to the campus network named BU-Campus using their ERP username and password.
+ERP password reset. Use the Forgot Password link on the ERP login page. If this does not work, email ithelpdesk@example.invalid from your university email address.
+Helpdesk hours. The IT helpdesk is open Monday to Friday, 9 AM to 5 PM.

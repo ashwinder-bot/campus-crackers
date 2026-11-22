@@ -1,0 +1,191 @@
+# Campus Crackers
+
+An AI-powered helpdesk for **Bennett University** students (Prompt Engineering / Generative AI / RAG course project).
+Students ask questions in natural language and get short answers **grounded in official university documents**, with clickable citations. When the documents don't contain the answer, the assistant says so instead of guessing.
+
+> **Project status — read this first.** The application, tests and evaluation harness are complete, but **nothing has been run against the OpenAI API** (no key was available while building). The prompt-comparison results (`evaluation/results/`) are therefore empty, and the default relevance threshold is an uncalibrated guess. Everything described as "tested" below was tested with a fake LLM and a word-matching embedder, or against real Bennett web pages without a model. See [What has and hasn't been verified](#what-has-and-hasnt-been-verified).
+
+## Problem statement
+
+University information is scattered across webpages and PDFs: examination rules and date sheets, fees, hostel policies, attendance requirements, registrar notices and department contacts. Students search several sources or contact several offices. A generic chatbot is worse than useless here, because an invented fee, date or rule can cost a student real money or an exam.
+
+## Solution
+
+1. Official pages and documents are fetched, cleaned, chunked and embedded into a vector database.
+2. A question is classified, rewritten if it is a follow-up, embedded, and matched against the chunks.
+3. **Only if relevant chunks clear a similarity threshold** is the language model called, and it may use only those chunks.
+4. The answer is checked by code (not by the model): citations must map to retrieved chunks and every number must appear in the sources. Otherwise the answer is replaced by a safe message.
+
+### Architecture
+
+```mermaid
+flowchart LR
+  subgraph FE[Next.js frontend]
+    UI[Chat UI / Knowledge Base / Admin]
+  end
+  subgraph BE[FastAPI backend]
+    API[REST API]
+    CLS[Query classifier + injection / scope heuristics]
+    RET[Retriever: rewrite, embed, search, threshold]
+    GATE{Relevant chunks?}
+    FB[Fixed refusal + department pointer]
+    GEN[LLM generation: prompt v0 / v1 / v2]
+    VAL[Validator: citation ids, number grounding, conflicts]
+    ING[Ingestion: web, PDF, DOCX, TXT]
+  end
+  UI -->|REST| API --> CLS --> RET --> GATE
+  GATE -- no --> FB --> API
+  GATE -- yes --> GEN --> VAL --> API
+  ING --> CH[Clean and chunk] --> EMB[OpenAI embeddings] --> VDB[(ChromaDB)]
+  RET <--> VDB
+  RET --> EMB
+  API <--> SQL[(SQLite: chats, documents, feedback, analytics)]
+  GEN --> OAI[OpenAI chat API]
+```
+
+## Technology stack
+
+| Layer | Tools |
+|---|---|
+| Frontend | Next.js 16 (App Router), TypeScript, Tailwind CSS 4, shadcn-style components (hand-written), Lucide icons, react-markdown, Vitest + Testing Library |
+| Backend | Python, FastAPI, Pydantic v2, SQLAlchemy 2 |
+| AI / RAG | OpenAI chat + embeddings, ChromaDB (cosine), LangChain text splitters (splitting only) |
+| Storage | SQLite (swap `DATABASE_URL` for PostgreSQL), ChromaDB on disk |
+
+Retrieval and generation are written directly (not through LangChain chains) so every prompt experiment is easy to inspect.
+
+## Repository layout
+
+```
+backend/    FastAPI app (app/), tests/, requirements.txt, Dockerfile
+frontend/   Next.js app (app/, components/, hooks/, lib/, types/, tests/)
+evaluation/ corpus/, test_questions.json, evaluate.py, metrics.py, README.md, results/
+docker-compose.yml   .env.example
+```
+
+## Installation
+
+Requirements: Python 3.12+ (tested on 3.12 and 3.14), Node 22+, an OpenAI API key.
+
+```bash
+cp .env.example .env            # then edit: OPENAI_API_KEY and ADMIN_PASSWORD at minimum
+
+# backend
+cd backend
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+
+# frontend
+cd ../frontend
+npm install
+```
+
+### Environment variables (`.env`, never committed)
+
+| Variable | Purpose | Default |
+|---|---|---|
+| `OPENAI_API_KEY` | Embeddings and answers. Without it `/api/chat` returns 503 | — |
+| `OPENAI_MODEL`, `EMBEDDING_MODEL` | Models | `gpt-4o-mini`, `text-embedding-3-small` |
+| `EMBEDDING_BACKEND` | `openai`, or `hash` (offline word-matching, **smoke tests only, not semantic**) | `openai` |
+| `CHROMA_PERSIST_DIRECTORY`, `DATABASE_URL` | Storage | `./data/chroma`, `sqlite:///./data/campus.db` |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD` | Admin login. **Admin endpoints are disabled while the password is empty** | `admin`, empty |
+| `CHUNK_SIZE`, `CHUNK_OVERLAP`, `TOP_K` | Chunking and retrieval | 1000, 150, 6 |
+| `RELEVANCE_THRESHOLD` | Minimum cosine similarity. **Calibrate it** (see evaluation) | 0.35 |
+| `PROMPT_VERSION` | `v0`, `v1` or `v2` | `v2` |
+| `ALLOWED_INGEST_HOSTS` | Hosts the ingester may fetch | bennett.edu.in + its CDN |
+| `MAX_UPLOAD_MB`, `CORS_ORIGINS` | Upload limit, allowed browser origins | 15, `http://localhost:3000` |
+
+## Running
+
+```bash
+# 1. index the official sources (needs OPENAI_API_KEY; fetches public pages and up to 6 linked PDFs each)
+cd backend
+.venv/bin/python -m app.cli ingest \
+  https://www.bennett.edu.in/examination-department/ \
+  https://www.bennett.edu.in/notices-registrar-office/ --pdfs 6
+
+# 2. backend  (http://localhost:8000, interactive docs at /docs)
+.venv/bin/uvicorn app.main:app --port 8000
+
+# 3. frontend (http://localhost:3000)
+cd ../frontend && npm run dev
+```
+
+Or with Docker: `docker compose up --build` (reads `.env`; data persists in a volume). Ingest inside the container with
+`docker compose exec backend python -m app.cli ingest <url> --pdfs 6`, or use the Admin page.
+
+Check what was indexed: `python -m app.cli search "How can I contact the Registrar?"` prints ranked chunks with scores.
+
+### Document ingestion notes
+* Accepts PDF, DOCX, TXT (validated by extension **and** content, size-limited) and public pages on allow-listed hosts.
+* Every document stores title, source URL, department, type, page numbers (PDF), publication date (only if supplied; never guessed) and last-indexed time. Department is inferred only from explicit URL keywords, otherwise "General".
+* **Scanned PDFs are rejected** (no OCR). When this was tried on the real Bennett pages, 6 of the 12 linked PDFs tried (the first six links on each of two pages) had no text layer, including the minimum-attendance notification, the exam General Instructions and the even-semester date sheet. Until OCR is added, the assistant cannot answer from those documents and will say it couldn't verify.
+
+## How the RAG pipeline works
+
+1. **Classify** the question into Academics, Examination, Fees & Finance, Hostel, Attendance, University Policies, Registrar, IT Support or General (rule-based; deterministic). The category gives a small score boost to matching departments (a soft preference, never a hard filter) and feeds analytics.
+2. **Rewrite** follow-ups into standalone queries (LLM when history exists, otherwise a conservative heuristic). Only earlier *questions* are used, never earlier answers.
+3. **Retrieve** the top-k chunks from ChromaDB by cosine similarity and keep those above `RELEVANCE_THRESHOLD`. A question with no university-related wording needs `OFFTOPIC_MARGIN` (+0.15) more.
+4. **Gate 1 (no LLM call):** nothing relevant → a fixed "I couldn't verify this…" message (plus a pointer to an indexed department page if one exists), or a scope message for off-topic questions and prompt-injection attempts.
+5. **Generate** with the selected prompt. Retrieved text is fenced as data, and the fence tags can't be forged by document text.
+6. **Gate 2:** the model says it can't verify → unsupported, no citations shown.
+7. **Gate 3 (code, not model):** citation ids must exist in the retrieved set (invalid ones are removed); every number in the answer must appear in the retrieved text; at least one valid citation is required. Failures return a safe message.
+8. **Conflicts:** a heuristic flags different percentages across documents and tells the model; the UI shows a "sources may disagree" banner.
+
+Known cost of Gate 3: it can wrongly reject a correct answer that spells a number out in words or does arithmetic. That is deliberate ("accuracy is more important than answering").
+
+## Prompt-engineering methodology
+
+Three system prompts are kept side by side in `backend/app/prompts/`; the user-message scaffolding is identical so only the system prompt varies.
+
+* **v0 — baseline:** your original prompt, frozen verbatim (a test fails if it changes).
+* **v1 — structured:** explicit source-of-truth rule, `[S#]` citation protocol, "copy numbers verbatim", exact refusal wording, partial-answer, conflict and injection rules, response template.
+* **v2 — advanced:** adds the classified topic, a silent grounding checklist, decision rules (full / partial / unsupported / conflicting) and strict JSON output so code can validate it.
+
+`evaluation/` compares them on 32 questions (direct, numeric, multi-document, ambiguous, missing-information, contradictory, out-of-scope, injection including a poisoned document) over a corpus of two real page snapshots and seven clearly-labelled **synthetic** documents. Automated metrics and human judgments are reported separately. Methodology, metric definitions and disclosures are in [`evaluation/README.md`](evaluation/README.md).
+
+## API
+
+All under `/api`. Interactive docs: `http://localhost:8000/docs`. 🔒 = admin HTTP Basic auth.
+
+| Method & path | Purpose |
+|---|---|
+| `GET /health` | Status, whether OpenAI/admin are configured, chunk count |
+| `POST /chat` | `{question, conversation_id?, category?, prompt_version?}` → answer, citations, category, status (`answered` / `unsupported` / `out_of_scope` / `validation_failed`), warnings |
+| `GET /conversations`, `GET /conversations/{id}`, `DELETE /conversations/{id}` | History |
+| `POST /feedback` | `{message_id, helpful, comment?}`; one vote per answer, re-voting replaces |
+| `GET /documents` | Indexed documents (public, read-only) |
+| `POST /documents/upload` 🔒 | Multipart PDF/DOCX/TXT |
+| `POST /documents/ingest` 🔒 | `{urls[], follow_pdfs, max_pdfs}` |
+| `POST /documents/{id}/reindex` 🔒 | Re-fetch a URL document |
+| `DELETE /documents/{id}` 🔒 | Remove document and its chunks |
+| `GET /analytics` 🔒 | Totals, by category/status, retrieval success, unsupported rate, citation coverage, feedback; rates are `null` (not 0) when there is no data |
+| `GET /admin/verify` 🔒 | Credential check used by the admin page |
+
+## Testing
+
+```bash
+cd backend  && .venv/bin/python -m pytest                      # 84 tests
+cd frontend && npm test && npm run lint && npx tsc --noEmit    # 23 tests
+```
+
+Backend tests cover ingestion, chunking, loaders (PDF/DOCX/TXT), retrieval and thresholds, classification, the refusal gates, citation↔chunk mapping, prompt-injection handling, auth, feedback, analytics arithmetic, and the evaluation dataset's integrity. They use a scripted fake LLM and a lexical embedder; **embedding generation against OpenAI is not tested.** Frontend tests mock `fetch` and exercise the real components (chat, citations, errors, history, feedback, Knowledge Base, admin).
+
+## What has and hasn't been verified
+
+| Verified | Not verified |
+|---|---|
+| 84 backend tests (Python 3.12 and 3.14), 23 frontend tests, lint, typecheck, production build | Any call to OpenAI (embeddings or answers) |
+| Real fetching/parsing of two Bennett pages and linked PDFs; 8 documents indexed | Retrieval quality with real embeddings; the 0.35 threshold |
+| Live HTTP: chat, CORS, admin auth, uploads, feedback, analytics (scripted LLM) | Any prompt-comparison result (none exist yet) |
+| Evaluation harness end to end with a mock LLM | How the UI looks in a browser (layout checked by tests only) |
+
+## Limitations and future scope
+
+* **No OCR:** scanned PDFs are skipped (see above). Adding OCR (e.g. a vision model or Tesseract) is the most valuable next step for real coverage.
+* **No publication dates** are extracted automatically, so "newer vs older" can't be decided by the system; conflicts are reported, not resolved.
+* Single admin account via HTTP Basic; credentials are held in browser memory only. Use HTTPS and a real identity provider before any public deployment.
+* SQLite schema is created with `create_all`; there are no migrations yet (needed before changing columns on a live database).
+* Rule-based classifier and regex-based evaluation are simple; a learned classifier and LLM-assisted grading are possible extensions.
+* Only English; no streaming responses; no rate limiting.
+* Student questions are stored in the database for history and analytics. Don't enter personal or financial details.
+* This is a student project, not an official Bennett University service.

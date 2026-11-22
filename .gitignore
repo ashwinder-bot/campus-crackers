@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.next/
+backend/data/chroma/
+backend/data/*.db
+backend/data/uploads/
+evaluation/results/MOCK_*/
+evaluation/results/SWEEP_LEXICAL_*
+.pytest_cache/
+frontend/.next/
+frontend/tsconfig.tsbuildinfo
