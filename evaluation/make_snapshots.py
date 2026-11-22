@@ -1,6 +1,6 @@
 """Fetch the real Bennett pages used by the evaluation and store text snapshots.
 Snapshots make the evaluation reproducible (the live site changes). Individual
-staff e-mail addresses are redacted: they are not needed for any test."""
+staff names and e-mail addresses are redacted: they are not needed for any test."""
 import re
 import sys
 from datetime import date
@@ -17,11 +17,12 @@ PAGES = {
 }
 OUT = Path(__file__).parent / "corpus"
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+(\.[\w-]+)+")
+PERSON = re.compile(r"(?m)^(Mr|Ms|Mrs|Dr)\.? [A-Z][a-z]+( [A-Z][a-z]+)+$")
 
 for name, url in PAGES.items():
     data, _ = loaders.fetch(url, get_settings().allowed_hosts)
     page = loaders.parse_html(data.decode("utf-8", "replace"), url)
-    text = EMAIL.sub("[email redacted]", clean_text(page.text))
-    header = f"[SNAPSHOT of {url} fetched {date.today()}; staff e-mail addresses redacted]\n\n"
+    text = PERSON.sub("[name redacted]", EMAIL.sub("[email redacted]", clean_text(page.text)))
+    header = f"[SNAPSHOT of {url} fetched {date.today()}; staff names and e-mail addresses redacted]\n\n"
     (OUT / name).write_text(header + text, encoding="utf-8")
     print(name, len(text), "chars")

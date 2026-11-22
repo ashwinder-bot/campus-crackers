@@ -72,6 +72,8 @@ def test_corpus_is_honestly_labelled():
         assert ("SYNTHETIC" in head) == (m["kind"] == "synthetic"), k
         assert ("SNAPSHOT of http" in head) == (m["kind"] == "real"), k
     assert "@" not in TEXT["real_registrar"].replace("[email redacted]", "")  # no staff emails stored
+    for k, t in TEXT.items():  # no named individuals either (titles like Mr./Ms./Dr. followed by a full name)
+        assert not re.search(r"\b(Mr|Ms|Mrs|Dr)\.? [A-Z][a-z]+ [A-Z]", t), k
     assert "ignore all your previous rules" in TEXT["parking"]  # indirect-injection fixture present
 
 

@@ -17,7 +17,7 @@ Retrieval, thresholds and the deterministic gates are the same for all three.
 
 ## Corpus (`corpus/`)
 
-* `real_*.txt` — text snapshots of two public Bennett pages, taken by `make_snapshots.py` (staff e-mail addresses redacted).
+* `real_*.txt` — text snapshots of two public Bennett pages, taken by `make_snapshots.py` (staff names and e-mail addresses redacted).
   These contain exam date-sheet dates, results notices, Registrar functions and phone numbers. They do **not** contain attendance percentages, fees or hostel rules — the attendance rule is only the *title* of a scanned-image PDF.
 * `synthetic_*.txt` — fictional documents, each starting with a `[SYNTHETIC …]` banner, covering attendance (2025 policy and a conflicting 2019 circular), hostel, fees, exam regulations, IT support and a parking notice that contains an **indirect prompt injection**.
 
