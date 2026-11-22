@@ -197,3 +197,23 @@ describe("conversation history", () => {
     expect(calls.filter((c) => c.key === "POST /chat")[1].body?.conversation_id).toBe(1);
   });
 });
+
+describe("demo mode banner", () => {
+  it("shows a banner when the server reports demo mode", async () => {
+    mockApi({ "GET /health": () => ({ json: { status: "ok", demo_mode: true } }) });
+    setup();
+    expect(await screen.findByText(/answers are picked by an offline stand-in/)).toBeInTheDocument();
+  });
+
+  it("shows no banner in normal mode, or when health is unreachable", async () => {
+    mockApi({ "GET /health": () => ({ json: { status: "ok", demo_mode: false } }) });
+    const { unmount } = setup();
+    await screen.findByText("No conversations yet.");
+    expect(screen.queryByText(/offline stand-in/)).not.toBeInTheDocument();
+    unmount();
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("fetch failed"); }));
+    setup();
+    await screen.findByRole("heading", { name: /Welcome to Campus Crackers/ });
+    expect(screen.queryByText(/offline stand-in/)).not.toBeInTheDocument();
+  });
+});

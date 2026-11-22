@@ -1,0 +1,15 @@
+.git
+**/node_modules
+**/.next
+**/out
+**/__pycache__
+**/.pytest_cache
+backend/.venv
+backend/data
+backend/tests
+frontend/tests
+docs
+evaluation/results
+.env
+.env.*
+!.env.example

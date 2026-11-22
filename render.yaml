@@ -1,0 +1,15 @@
+# Render Blueprint: New > Blueprint > pick this repo > Apply. Free plan, one Docker web service.
+# Starts in OFFLINE DEMO mode (no OpenAI key needed). The free plan has an ephemeral disk and sleeps
+# when idle, so data resets on restart; demo mode re-seeds its sample corpus automatically.
+services:
+  - type: web
+    name: campus-crackers
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: DEMO_MODE
+        value: "on"
+      - key: ADMIN_PASSWORD
+        generateValue: true   # random; read it in the Render dashboard > Environment

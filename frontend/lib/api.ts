@@ -76,3 +76,5 @@ export const adminIngest = (auth: string, urls: string[], followPdfs: boolean, m
   request<IngestResult>("/documents/ingest", { method: "POST", body: JSON.stringify({ urls, follow_pdfs: followPdfs, max_pdfs: maxPdfs }), ...a(auth) });
 export const adminReindex = (auth: string, id: number) => request<DocumentInfo>(`/documents/${id}/reindex`, { method: "POST", ...a(auth) });
 export const adminDelete = (auth: string, id: number) => request<void>(`/documents/${id}`, { method: "DELETE", ...a(auth) });
+
+export const getHealth = () => request<{ status: string; demo_mode?: boolean }>("/health");

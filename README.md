@@ -57,10 +57,10 @@ Retrieval and generation are written directly (not through LangChain chains) so 
 ## Repository layout
 
 ```
-backend/    FastAPI app (app/), tests/, requirements.txt, Dockerfile
+backend/    FastAPI app (app/), tests/, requirements.txt
 frontend/   Next.js app (app/, components/, hooks/, lib/, types/, tests/)
 evaluation/ corpus/, test_questions.json, evaluate.py, metrics.py, README.md, results/
-docker-compose.yml   .env.example
+Dockerfile  docker-compose.yml  render.yaml  .env.example
 ```
 
 ## Installation
@@ -93,6 +93,8 @@ npm install
 | `PROMPT_VERSION` | `v0`, `v1` or `v2` | `v2` |
 | `ALLOWED_INGEST_HOSTS` | Hosts the ingester may fetch | bennett.edu.in + its CDN |
 | `MAX_UPLOAD_MB`, `CORS_ORIGINS` | Upload limit, allowed browser origins | 15, `http://localhost:3000` |
+| `DEMO_MODE` | `on` = offline demo (stand-in answers, sample corpus, no key needed). Opt-in | `off` |
+| `DEMO_CORPUS_DIR`, `STATIC_DIR` | Sample corpus folder; exported frontend folder to serve (set by the Dockerfile) | `../evaluation/corpus`, empty |
 
 ## Running
 
@@ -110,8 +112,10 @@ cd backend
 cd ../frontend && npm run dev
 ```
 
-Or with Docker: `docker compose up --build` (reads `.env`; data persists in a volume). Ingest inside the container with
-`docker compose exec backend python -m app.cli ingest <url> --pdfs 6`, or use the Admin page.
+Or with Docker (one container serves the API and the web app on http://localhost:8000):
+`docker compose up --build` (reads `.env`; data persists in a volume). Ingest inside the container with
+`docker compose exec app python -m app.cli ingest <url> --pdfs 6`, or use the Admin page.
+**No OpenAI key?** `DEMO_MODE=on docker compose up --build` runs the offline demo described under [Deployment](#deployment).
 
 Check what was indexed: `python -m app.cli search "How can I contact the Registrar?"` prints ranked chunks with scores.
 
@@ -161,11 +165,28 @@ All under `/api`. Interactive docs: `http://localhost:8000/docs`. 🔒 = admin H
 | `GET /analytics` 🔒 | Totals, by category/status, retrieval success, unsupported rate, citation coverage, feedback; rates are `null` (not 0) when there is no data |
 | `GET /admin/verify` 🔒 | Credential check used by the admin page |
 
+## Deployment
+
+The `Dockerfile` builds the frontend as static files and serves them from the FastAPI app, so **one container hosts the whole product** (`/` = web app, `/api` = API, no CORS or separate frontend host).
+
+**Offline demo mode (`DEMO_MODE=on`, default in `render.yaml`).** For when there is no OpenAI key. The sample corpus (two snapshots of real Bennett pages + seven clearly labelled *synthetic* documents) is indexed at start-up, embeddings are offline word-matching, and the "model" is an **extractive stand-in** that copies the best-matching retrieved sentence and cites it. Retrieval, citations, refusals, injection blocking, feedback, analytics and admin are the real code. The UI shows a banner whenever demo mode is on. It is **not** evidence of real-model answer quality.
+
+**What to expect in demo mode (tested against the built container).** Works well, citing the right synthetic document: *"What is the re-evaluation fee per course?"*, *"What is the late payment fine per week?"*, *"How much is the hostel caution deposit?"*, *"What is the name of the campus Wi-Fi network?"*, *"What happens if a student uses unfair means in an exam?"*. *"What is the minimum attendance required?"* shows the **possible-conflict banner**, because the two attendance documents disagree. Refusals are real too (off-topic and prompt-injection questions never reach the model). **Known weaknesses of the stand-in:** generic questions can be refused (e.g. *"Where can I find the fee structure?"* and *"How can I contact the Registrar?"* rank the right document first but score below the offline threshold), and it can pick a wrong sentence from the right document (e.g. *"How do I reset my ERP password?"* returns the Wi-Fi sentence). A real LLM with real embeddings is expected to behave differently; that is untested.
+
+**Deploy on Render (free)** — needs your Render account, I could not do this step for you:
+1. Render dashboard → *New* → *Blueprint* → connect GitHub → pick this repository → *Apply*. `render.yaml` does the rest.
+2. After the first build, open the service URL (Render shows `https://<name>.onrender.com`). Admin login: user `admin`, password = the generated `ADMIN_PASSWORD` under *Environment*.
+3. Free-plan limits: the service sleeps after ~15 min idle (first request is slow), and its disk is ephemeral, so uploads/chats reset on restart; demo mode re-seeds itself.
+
+**Real mode** (needs an OpenAI key and ideally a persistent disk): set `DEMO_MODE=off`, `OPENAI_API_KEY`, then ingest from the Admin page. On an ephemeral disk you must re-ingest after every restart.
+
+Any Docker host works the same way: `docker run -p 8000:8000 -e DEMO_MODE=on -e ADMIN_PASSWORD=... campus-crackers`.
+
 ## Testing
 
 ```bash
-cd backend  && .venv/bin/python -m pytest                      # 87 tests
-cd frontend && npm test && npm run lint && npx tsc --noEmit    # 23 tests
+cd backend  && .venv/bin/python -m pytest                      # 95 tests
+cd frontend && npm test && npm run lint && npx tsc --noEmit    # 25 tests
 ```
 
 Backend tests cover ingestion, chunking, loaders (PDF/DOCX/TXT), retrieval and thresholds, classification, the refusal gates, citation↔chunk mapping, prompt-injection handling, auth, feedback, analytics arithmetic, and the evaluation dataset's integrity. They use a scripted fake LLM and a lexical embedder; **embedding generation against OpenAI is not tested.** Frontend tests mock `fetch` and exercise the real components (chat, citations, errors, history, feedback, Knowledge Base, admin).
@@ -174,7 +195,7 @@ Backend tests cover ingestion, chunking, loaders (PDF/DOCX/TXT), retrieval and t
 
 | Verified | Not verified |
 |---|---|
-| 87 backend tests (Python 3.12 and 3.14), 23 frontend tests, lint, typecheck, production build | Any call to OpenAI (embeddings or answers) |
+| 95 backend tests (Python 3.12 and 3.14), 25 frontend tests, lint, typecheck, production build, Docker image build and run | Any call to OpenAI (embeddings or answers) |
 | Real fetching/parsing of two Bennett pages and linked PDFs; 8 documents indexed | Retrieval quality with real embeddings; the 0.35 threshold |
 | Live HTTP: chat, CORS, admin auth, uploads, feedback, analytics (scripted LLM) | Any prompt-comparison result (none exist yet) |
 | Evaluation harness end to end with a mock LLM | How the UI looks in a browser (layout checked by tests only) |

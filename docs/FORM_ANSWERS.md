@@ -45,9 +45,9 @@ Not claimed: live answer generation by an OpenAI model, and the v0/v1/v2 compari
 
 ## 23. Note for evaluators (paste, adjust the bracketed parts)
 ```
-Please read README.md > "What has and hasn't been verified". The OpenAI-backed path has NOT been run (no API key was available), so model-answer quality and the prompt comparison are unmeasured. All tests (87 backend, 23 frontend) use a fake model and an offline word-matching embedder.
+Please read README.md > "What has and hasn't been verified". The OpenAI-backed path has NOT been run (no API key was available), so model-answer quality and the prompt comparison are unmeasured. All tests (95 backend, 25 frontend) use a fake model and an offline word-matching embedder.
 The reel is AI-narrated (text-to-speech) and uses an offline stand-in that picks sentences instead of an LLM; this is labelled on screen. Retrieval, citations, refusals, feedback and analytics shown are the real application code.
-The test table has 23 rows: 19 pass, 4 fail. All 4 failures come from the offline embedder (see Technical Report 5.2).
+The test table has 23 rows: 21 pass, 2 fail (first run: 19 pass, 4 fail, before the offline embedder was improved; both runs are explained in Technical Report 5.2). The failures come from the offline stand-in embedder, not a real one.
 Admin area: /admin, username [admin], password [give a test password].
 The evaluation corpus uses 7 clearly-labelled SYNTHETIC documents; they are not real Bennett policies.
 ```

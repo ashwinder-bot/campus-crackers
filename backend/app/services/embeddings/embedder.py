@@ -33,9 +33,26 @@ class OpenAIEmbedder:
         return out
 
 
+_STOPWORDS = frozenset("""a an the and or but if of to in on at by for with from as is are was were be been am do does did
+can could will would should may might must i me my we our you your he she it its they them their this that these those there
+here what which who whom whose when where why how not no yes so than then too very just about into over under again also any some
+find get have has had""".split())
+
+
+def _stem(w: str) -> str:
+    """Very light plural stemming so 'fee' and 'fees' (or 'policies' and 'policy') match."""
+    if len(w) > 4 and w.endswith("ies"):
+        return w[:-3] + "y"
+    if len(w) > 3 and w.endswith("es") and w[-3] in "sxz":
+        return w[:-2]
+    if len(w) > 3 and w.endswith("s") and not w.endswith("ss"):
+        return w[:-1]
+    return w
+
+
 class HashEmbedder:
-    """Deterministic hashed bag-of-words (unigrams+bigrams). Lexical only: it
-    matches shared words, not meaning. Never use for quality evaluation."""
+    """Deterministic hashed bag-of-words (unigrams+bigrams) with stop-word removal and light plural stemming.
+    Lexical only: it matches shared words, not meaning. Never use for quality evaluation of a real system."""
 
     name = "hash-lexical"
 
@@ -43,7 +60,7 @@ class HashEmbedder:
         self.dim = dim
 
     def _vec(self, text: str) -> list[float]:
-        words = re.findall(r"[a-z0-9]+", text.lower())
+        words = [_stem(w) for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in _STOPWORDS]
         feats = words + [f"{a}_{b}" for a, b in zip(words, words[1:])]
         v = [0.0] * self.dim
         for f in feats:

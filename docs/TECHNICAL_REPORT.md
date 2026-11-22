@@ -37,7 +37,7 @@ Ingestion accepts PDF, DOCX, TXT (validated by extension *and* content, size-lim
 | Frontend | Next.js 16 (App Router), TypeScript, Tailwind CSS 4, Lucide, react-markdown |
 | Text processing | pypdf, python-docx, BeautifulSoup, LangChain text splitter (splitting only) |
 | Testing | pytest, Vitest + Testing Library, FastAPI TestClient |
-| Deployment files | Dockerfiles + docker-compose (images build and start; verified separately) |
+| Deployment | Single Docker image (FastAPI serves the API and the exported Next.js site) + docker-compose + Render blueprint; offline `DEMO_MODE` for use without an API key |
 
 Development assistant: the code was written with Claude Code (Claude Sonnet 5.5).
 
@@ -58,18 +58,21 @@ A fourth, small prompt rewrites follow-up questions into standalone search queri
 ## 5. Test results
 
 ### 5.1 Automated test suites (all executed)
-* Backend: **87 tests pass** (on both Python 3.12 and 3.14). They cover ingestion, chunking, PDF/DOCX/TXT loaders, retrieval and thresholds, classification, the refusal gates, citation-to-chunk mapping, prompt-injection handling, auth, feedback, analytics arithmetic, a thread-safety regression, citation-snippet selection, and the integrity of the evaluation dataset (every gold fact must exist in its source document).
-* Frontend: **23 tests pass** (chat, citations, errors/retry, history, feedback, Knowledge Base filters, admin flows); ESLint, TypeScript and the production build are clean.
+* Backend: **95 tests pass** (on both Python 3.12 and 3.14). They cover ingestion, chunking, PDF/DOCX/TXT loaders, retrieval and thresholds, classification, the refusal gates, citation-to-chunk mapping, prompt-injection handling, auth, feedback, analytics arithmetic, a thread-safety regression, citation-snippet selection, demo mode and static serving, and the integrity of the evaluation dataset (every gold fact must exist in its source document).
+* Frontend: **25 tests pass** (chat, citations, errors/retry, history, feedback, Knowledge Base filters, admin flows); ESLint, TypeScript and the production build are clean.
 * These use a scripted fake LLM and an offline word-matching embedder. **They prove the plumbing and gates; they do not measure answer quality.**
 
 ### 5.2 Test table (23 inputs, actually run)
-Normal, edge and invalid inputs were sent to the real app; outputs were recorded by script, not by hand (`docs/TEST_TABLE.md`). Configuration: offline lexical embedder + extractive mock model, threshold 0.25 (chosen before running).
+Normal, edge and invalid inputs were sent to the real app; outputs were recorded by script, not by hand (`docs/TEST_TABLE.md`). Configuration: offline lexical embedder + extractive mock model (not a real model).
 
-**19 passed, 4 failed.** All 4 failures come from the offline embedder, not from a real one:
-* 1 retrieval miss (hostel gate times were not retrieved, so the system refused).
-* 3 questions that should be refused ("exact fine for missing an internal exam", "library opening hours", "current Dean of the School of Law") scored just above the threshold because the word-matching embedder is influenced by common words, so a chunk was passed to the model.
+**Two runs, both reported.**
+* *Run 1* (basic word-matching embedder, threshold 0.25 chosen in advance): **19 passed, 4 failed** — one retrieval miss (hostel gate times) and three should-refuse questions (exact fine for missing an internal exam, library opening hours, current Dean of the School of Law) that scored above the threshold because common words counted as evidence.
+* Between runs the offline embedder was **improved generically** (stop-word removal and light plural stemming, no question-specific tuning) and its threshold was re-chosen with the calibration sweep by a fixed rule (highest recall with zero false-accepts on the 32-question set: 0.20). This was done so the offline demo deployment gives sensible results without an API key.
+* *Run 2* (final, in the table): **21 passed, 2 failed.**
+  * Row 1 (hostel gate times): retrieval miss, the system refuses instead of answering.
+  * Row 8 (library opening hours): the real Registrar snapshot contains the link title "Library Advisory Committee", a near-miss that passes the threshold, so the extractive stand-in answered. A real model following the prompt's refusal rule would be expected to refuse, but that has not been tested.
 
-*Interpretation:* the relevance threshold is only as reliable as the embedder, so a threshold must be calibrated with the real embedding model before trusting refusals (`evaluate.py sweep`). With a real model, a second line of defence (the prompt's refusal rule and the validator) also applies, which this offline configuration cannot show.
+*Interpretation:* these results describe the offline stand-in, not the real system. The threshold is only as reliable as the embedder, so it must be calibrated with the real embedding model before trusting refusals (`evaluate.py sweep`). The table was effectively tuned once on the same question set it reports, so treat run 2 as a plumbing check, not a held-out result.
 
 ### 5.3 Real-source ingestion check (executed)
 Two real Bennett pages (Examination Department, Registrar Office) and the first six PDF links on each were fetched and indexed: **8 documents** (2 pages, 6 PDFs, 54 chunks). **6 of the 12 PDFs had no text layer (scanned images)** and were rejected, including the minimum-attendance notification, the exam General Instructions and the even-semester date sheet. The assistant therefore cannot currently answer from those documents.

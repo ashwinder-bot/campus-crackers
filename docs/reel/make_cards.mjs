@@ -12,7 +12,7 @@ const cards = {
   card1: `${base}<div class="logo">CC</div><h1>Campus Crackers</h1><h2>AI-powered Bennett University Helpdesk</h2>
     <div class="note">Demo recording. Answers in this demo are picked by an offline stand-in (no OpenAI key was available).<br>Narration is AI-generated (text-to-speech).</div>`,
   card2: `${base}<h1 style="font-size:46px">Where the project stands</h1><div class="cols">
-    <div class="col ok"><b>Built and tested</b>Ingestion, retrieval, refusal gates, citation and number checks, chat UI, feedback, analytics, admin, evaluation harness.<br>87 backend + 23 frontend tests pass.</div>
+    <div class="col ok"><b>Built and tested</b>Ingestion, retrieval, refusal gates, citation and number checks, chat UI, feedback, analytics, admin, evaluation harness.<br>Automated backend and frontend tests pass.</div>
     <div class="col no"><b>Not yet done</b>No call to the OpenAI API yet.<br>Three-prompt comparison built but not run.<br>No OCR for scanned PDFs. Threshold uncalibrated.</div></div>`,
 };
 const b = await chromium.launch({ executablePath: process.env.CHROME, args: ["--no-sandbox"] });

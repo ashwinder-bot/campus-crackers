@@ -27,6 +27,12 @@ class Settings(BaseSettings):
     offtopic_margin: float = 0.15
     prompt_version: str = "v2"
 
+    # Offline demo (no OpenAI key): stand-in answer picker + labelled sample corpus. Opt-in only.
+    demo_mode: str = "off"
+    demo_corpus_dir: str = "../evaluation/corpus"
+    # Directory of the exported frontend; when set, the API also serves the web app (single-container deploy).
+    static_dir: str = ""
+
     allowed_ingest_hosts: str = "bennett.edu.in,www.bennett.edu.in,d2xwywryb7yxbo.cloudfront.net"
     max_upload_mb: int = 15
     cors_origins: str = "http://localhost:3000"

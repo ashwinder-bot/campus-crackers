@@ -1,26 +1,17 @@
-# docker compose up --build        (requires a .env file at the repo root; see .env.example)
+# docker compose up --build          -> http://localhost:8000  (API + web app in one container)
+# Offline demo (no key):  DEMO_MODE=on docker compose up --build
+# Real mode: put OPENAI_API_KEY and ADMIN_PASSWORD in .env (see .env.example) and leave DEMO_MODE unset.
 services:
-  backend:
-    build: ./backend
+  app:
+    build: .
     env_file:
       - path: .env
         required: false
     environment:
-      CHROMA_PERSIST_DIRECTORY: /app/data/chroma
-      DATABASE_URL: sqlite:////app/data/campus.db
-      CORS_ORIGINS: http://localhost:3000
+      DEMO_MODE: ${DEMO_MODE:-off}
     volumes:
       - campus_data:/app/data
     ports:
       - "8000:8000"
-  frontend:
-    build:
-      context: ./frontend
-      args:
-        NEXT_PUBLIC_API_URL: http://localhost:8000/api
-    depends_on:
-      - backend
-    ports:
-      - "3000:3000"
 volumes:
   campus_data:

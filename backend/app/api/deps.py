@@ -4,7 +4,8 @@ from dataclasses import dataclass
 from fastapi import Depends, HTTPException
 
 from app.core.config import Settings, get_settings
-from app.services.embeddings.embedder import Embedder, build_embedder
+from app import demo
+from app.services.embeddings.embedder import Embedder, HashEmbedder, build_embedder
 from app.services.generation.llm import LLM, build_llm
 from app.services.rag.pipeline import RagPipeline
 from app.services.retrieval.retriever import Retriever
@@ -55,6 +56,10 @@ def get_services() -> Services:
 
 def _build_services() -> Services:
     s = get_settings()
+    if demo.demo_active(s):  # offline demo: stand-in answer picker, no OpenAI key needed
+        s = demo.demo_settings(s)
+        embedder, store, llm = HashEmbedder(), _store(), demo.ExtractiveStandInLLM()
+        return Services(embedder, store, llm, RagPipeline(s, Retriever(embedder, store, s.top_k, s.relevance_threshold), llm))
     try:
         embedder = build_embedder(s)
     except RuntimeError as e:

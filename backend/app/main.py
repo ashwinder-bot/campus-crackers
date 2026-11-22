@@ -1,8 +1,11 @@
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
+from app import demo
 from app.api import admin, analytics, chat, conversations, documents, feedback, health
 from app.api.deps import _store
 from app.core.config import get_settings
@@ -12,7 +15,13 @@ from app.database.session import init_db
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     init_db()
-    _store()  # create the vector store once, before any request arrives
+    store = _store()  # create the vector store once, before any request arrives
+    settings = get_settings()
+    if demo.demo_active(settings):
+        from app.database.session import _factory
+
+        with _factory()() as db:
+            demo.seed_demo_corpus(db, store, demo.demo_settings(settings))
     yield
 
 
@@ -22,6 +31,9 @@ def create_app() -> FastAPI:
                        allow_methods=["*"], allow_headers=["*"])
     for r in (health.router, chat.router, documents.router, conversations.router, feedback.router, analytics.router, admin.router):
         app.include_router(r, prefix="/api")
+    static = get_settings().static_dir
+    if static and Path(static).is_dir():  # must come after the API routes
+        app.mount("/", StaticFiles(directory=static, html=True), name="web")
     return app
 
 
