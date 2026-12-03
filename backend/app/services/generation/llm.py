@@ -15,7 +15,7 @@ class OpenAILLM:
 
         if not api_key:
             raise RuntimeError(f"{key_name} is not set; cannot generate answers.")
-        self._client = OpenAI(api_key=api_key, base_url=base_url, max_retries=6)  # SDK backs off on 429 (free-tier limits)
+        self._client = OpenAI(api_key=api_key, base_url=base_url, max_retries=6, timeout=45)  # SDK backs off on 429 (free-tier limits)
         self.model = model
 
     def complete(self, system: str, user: str, json_mode: bool = False) -> str:

@@ -39,14 +39,14 @@ Non-prompt iterations that were driven by observed behaviour: a rule-based class
 6. Knowledge Base page — tested
 7. Feedback and analytics dashboard — tested
 8. Admin document management (login, upload, delete, re-index, ingestion errors) — tested
-9. Evaluation harness (32 questions, automated metrics, human-review sheet) — tested with a mock model
+9. Evaluation harness (32 questions, automated metrics, human-review sheet) — run against Gemini; v2 best on all automated metrics (Technical Report 5.4)
 
-**Not demonstrated:** live answer generation by an OpenAI model and the v0/v1/v2 comparison.
+**Not demonstrated:** OpenAI models specifically, and human-judged answer quality.
 Status to select on the form: **Some modules working.**
 
 ## 6. Limitations
 
-See the Technical Report, section 6. Main ones: never run against OpenAI; no OCR; threshold uncalibrated; small synthetic-heavy evaluation set.
+See the Technical Report, section 6. Main ones: real run used Gemini (not OpenAI) with automated metrics only and 1 repeat; no OCR; threshold tuned on the same small set; synthetic-heavy evaluation corpus.
 
 ## 7. Contribution table
 

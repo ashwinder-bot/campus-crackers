@@ -12,7 +12,7 @@
 | 6 | Group (batch) | **[ ]** |
 | 7 | Enrollment numbers (one per line) | **[ ]** |
 | 8 | Project type | **App with code** (tick only this) |
-| 9 | Main AI tool and model | OpenAI API: `gpt-4o-mini` (answer generation) and `text-embedding-3-small` (embeddings), with ChromaDB retrieval. Implemented and tested with stand-ins, **not yet run against the live API** (no key during development). Code written with Claude Code (Claude Sonnet 5.5). |
+| 9 | Main AI tool and model | Google Gemini API: `gemini-3.1-flash-lite` (answer generation) and `gemini-embedding-001` (embeddings), with ChromaDB retrieval; the code also supports OpenAI (`gpt-4o-mini`) but only Gemini was run. The prompt comparison was run live on the Gemini free tier. Code written with Claude Code (Claude Sonnet 5.5). |
 | 10 | Number of prompts in final solution | **2** (the v2 system prompt + the follow-up query-rewrite prompt). The shared user-message template is scaffolding and is not counted. |
 | 11 | Prototype link | **[ ]** — none exists yet; see "What's left" |
 | 12 | Git repository link | https://github.com/ashwinder-bot/campus-crackers *(public; opens without login)* |
@@ -41,11 +41,11 @@
 8. Admin document management (login, upload, delete, re-index)
 9. Evaluation harness (32 questions, automated metrics, human-review sheet)
 ```
-Not claimed: live answer generation by an OpenAI model, and the v0/v1/v2 comparison results.
+Not claimed: OpenAI model results, or human-judged answer quality (automated metrics only).
 
 ## 23. Note for evaluators (paste, adjust the bracketed parts)
 ```
-Please read README.md > "What has and hasn't been verified". The OpenAI-backed path has NOT been run (no API key was available), so model-answer quality and the prompt comparison are unmeasured. All tests (95 backend, 25 frontend) use a fake model and an offline word-matching embedder.
+Please read README.md > "What has and hasn't been verified". The prompt comparison was run live on Google Gemini (free tier): see Technical Report 5.4 and evaluation/results/20261203-164404/. Metrics are automated only (1 repeat, 32 questions); OpenAI was not used. The unit tests (95 backend, 25 frontend) use a fake model and an offline word-matching embedder.
 The reel is AI-narrated (text-to-speech) and uses an offline stand-in that picks sentences instead of an LLM; this is labelled on screen. Retrieval, citations, refusals, feedback and analytics shown are the real application code.
 The test table has 23 rows: 21 pass, 2 fail (first run: 19 pass, 4 fail, before the offline embedder was improved; both runs are explained in Technical Report 5.2). The failures come from the offline stand-in embedder, not a real one.
 Admin area: /admin, username [admin], password [give a test password].
@@ -56,5 +56,5 @@ The evaluation corpus uses 7 clearly-labelled SYNTHETIC documents; they are not 
 1. **Team details:** Q1–Q7, Q22 and the contribution table (Milestone 2, section 7).
 2. ~~GitHub link (Q12)~~ — done: https://github.com/ashwinder-bot/campus-crackers (public).
 3. **Prototype link (Q11):** needs hosting (e.g. Vercel + Render). Without an OpenAI key, a hosted copy can only run in the same offline-demo mode as the reel (`docs/reel/reel_server.py`), and should say so on screen.
-4. **OpenAI key + one real run** would let you move Q19 to "All modules working" and fill in the real comparison. Without it nothing in the form is false, but several results stay "not run".
+4. ~~Real run~~ — done with Gemini (3 Dec 2026). Consider moving Q19 to "All modules working"; a human pass over `human_review.csv` would strengthen it.
 5. **Reel:** upload the MP4 and set sharing. If your course requires a human presenter or bans AI voice, re-record using `REEL_SCRIPT.md`.

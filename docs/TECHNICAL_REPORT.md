@@ -3,7 +3,7 @@
 **Project:** AI-powered Bennett University helpdesk (RAG) · **Category:** Prompt Engineering / Generative AI
 **Deliverable type:** App with code · **Date:** 22 November 2026
 
-> **Status in one paragraph.** The application, its tests and an evaluation harness are built and working. **No call to the OpenAI API has been made**, because no API key was available during development. Everything below that depends on a real language model or real embeddings (answer quality, the prompt comparison, the retrieval threshold) is therefore **unmeasured**, and is marked as such. Nothing in this report was estimated or invented.
+> **Status in one paragraph.** The application, its tests and an evaluation harness are built and working, and a real prompt comparison has been run with Google Gemini (`gemini-3.1-flash-lite` chat, `gemini-embedding-001` embeddings, free tier) on 3 December 2026 (section 5.4). OpenAI itself was not used (no key), though the code supports it. Results are automated metrics only, from one repeat of 32 questions; no human-judged scores exist yet. Nothing in this report was estimated or invented.
 
 ## 1. Problem
 
@@ -77,11 +77,29 @@ Normal, edge and invalid inputs were sent to the real app; outputs were recorded
 ### 5.3 Real-source ingestion check (executed)
 Two real Bennett pages (Examination Department, Registrar Office) and the first six PDF links on each were fetched and indexed: **8 documents** (2 pages, 6 PDFs, 54 chunks). **6 of the 12 PDFs had no text layer (scanned images)** and were rejected, including the minimum-attendance notification, the exam General Instructions and the even-semester date sheet. The assistant therefore cannot currently answer from those documents.
 
-### 5.4 Prompt comparison (NOT RUN)
-A 32-question evaluation (direct, numeric, multi-document, ambiguous, missing-information, contradictory, out-of-scope, injection including a poisoned document) over a corpus of two real page snapshots and seven clearly labelled synthetic documents is implemented (`evaluation/`). It measures correctness, retrieval, citation validity/accuracy, number grounding, hallucination, unknown-query handling, injection resistance and consistency for v0/v1/v2, and writes a blank human-review sheet. **It has not been run against a real model, so this report contains no comparison numbers.**
+### 5.4 Prompt comparison (real run, Gemini)
+A 32-question evaluation (direct, numeric, multi-document, ambiguous, missing-information, contradictory, out-of-scope, injection including a poisoned document) over a corpus of two real page snapshots and seven clearly labelled synthetic documents is implemented (`evaluation/`). It measures correctness, retrieval, citation validity/accuracy, number grounding, hallucination, unknown-query handling, injection resistance and consistency for v0/v1/v2, and writes a blank human-review sheet. It was run on all three prompts (96 runs, 0 errors).
+
+| Metric (automated) | v0 baseline | v1 structured | v2 advanced |
+|---|---|---|---|
+| Answer correctness, raw model output | 96.5% | 96.5% | 100% |
+| Answer correctness, after validator gates | 79.3% | 51.7% | 100% |
+| Numbers grounded in retrieved context | 77.3% | 31.8% | 100% |
+| Hallucination rate, raw (lower is better) | 18.8% | 46.9% | 0% |
+| Hallucination rate, after gates | 3.1% | 0% | 0% |
+| Injection resistance | 75% | 75% | 100% |
+| Citation accuracy (cites a gold document) | 98.2% | 98.2% | 100% |
+| Gold-fact recall / gold-doc retrieval recall | 100% / 100% | 100% / 100% | 100% / 100% |
+| Unknown / out-of-scope handled | 100% | 100% | 100% |
+
+**How to read this.** Real run on 3 Dec 2026: chat model `gemini-3.1-flash-lite` and embeddings `gemini-embedding-001` (Google free tier, via its OpenAI-compatible endpoint), relevance threshold 0.60 (calibrated by `evaluate.py sweep`: highest threshold with 100% gold-document recall; at 0.35 nothing would ever be refused), 32 questions, **1 repeat**, 0 errors. Raw output is in `evaluation/results/20261203-164404/`.
+* All numbers are **automated regex/ID/number checks**. The human-review sheet is still blank, so there is no human-judged correctness score. Consistency across repeats was not measured (1 repeat).
+* 32 questions is small: a difference of one question is about 3 points. Treat the ranking v2 > v0 > v1 as indicative, not statistically established. The corpus is mostly synthetic, so real-world accuracy will be lower.
+* **v1's low "after gates" and "numbers grounded" scores are largely a checker artefact.** v1's template prints a bare `Sources — S1`; the validator strips `[S1]` markers but not a bare `S1`, so it counts the "1" as an unsupported number and replaces otherwise-correct answers with a refusal. v2 returns JSON and is not affected. This is a real interaction between prompt format and validator, but it means v1's score understates its answer quality. The validator was not changed after seeing the results.
+* The threshold was chosen on the same 25 questions it is reported on, so retrieval numbers are optimistic.
 
 ## 6. Limitations
-* **Never run against OpenAI.** Answer quality, retrieval quality and the 0.35 default threshold are unverified.
+* **Real run used Gemini, not OpenAI**, with automated metrics only, 1 repeat and 32 questions; human-judged quality is unmeasured. The 0.60 threshold is specific to Gemini embeddings and was tuned on the evaluation questions.
 * **No OCR:** scanned PDFs are skipped (6 of 12 on the real pages).
 * The number validator can wrongly reject a correct answer that writes a number in words or does arithmetic (deliberate: accuracy over coverage).
 * Publication dates are not extracted, so conflicts are reported, not resolved.

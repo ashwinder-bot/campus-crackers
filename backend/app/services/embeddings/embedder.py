@@ -21,7 +21,7 @@ class OpenAIEmbedder:
 
         if not api_key:
             raise RuntimeError(f"{key_name} is not set; cannot generate embeddings.")
-        self._client = OpenAI(api_key=api_key, base_url=base_url, max_retries=6)
+        self._client = OpenAI(api_key=api_key, base_url=base_url, max_retries=6, timeout=45)
         self.name = model
         self._batch = batch_size
 

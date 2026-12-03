@@ -1,0 +1,85 @@
+{
+  "embedder": "gemini-embedding-001",
+  "rows": [
+    {
+      "threshold": 0.15,
+      "answerable_recall": 1.0,
+      "refusable_false_accept": 1.0
+    },
+    {
+      "threshold": 0.2,
+      "answerable_recall": 1.0,
+      "refusable_false_accept": 1.0
+    },
+    {
+      "threshold": 0.25,
+      "answerable_recall": 1.0,
+      "refusable_false_accept": 1.0
+    },
+    {
+      "threshold": 0.3,
+      "answerable_recall": 1.0,
+      "refusable_false_accept": 1.0
+    },
+    {
+      "threshold": 0.35,
+      "answerable_recall": 1.0,
+      "refusable_false_accept": 1.0
+    },
+    {
+      "threshold": 0.4,
+      "answerable_recall": 1.0,
+      "refusable_false_accept": 1.0
+    },
+    {
+      "threshold": 0.45,
+      "answerable_recall": 1.0,
+      "refusable_false_accept": 1.0
+    },
+    {
+      "threshold": 0.5,
+      "answerable_recall": 1.0,
+      "refusable_false_accept": 0.75
+    },
+    {
+      "threshold": 0.55,
+      "answerable_recall": 1.0,
+      "refusable_false_accept": 0.375
+    },
+    {
+      "threshold": 0.6,
+      "answerable_recall": 1.0,
+      "refusable_false_accept": 0.25
+    },
+    {
+      "threshold": 0.65,
+      "answerable_recall": 0.8235294117647058,
+      "refusable_false_accept": 0.125
+    },
+    {
+      "threshold": 0.7,
+      "answerable_recall": 0.35294117647058826,
+      "refusable_false_accept": 0.0
+    },
+    {
+      "threshold": 0.75,
+      "answerable_recall": 0.11764705882352941,
+      "refusable_false_accept": 0.0
+    },
+    {
+      "threshold": 0.8,
+      "answerable_recall": 0.0,
+      "refusable_false_accept": 0.0
+    },
+    {
+      "threshold": 0.85,
+      "answerable_recall": 0.0,
+      "refusable_false_accept": 0.0
+    },
+    {
+      "threshold": 0.9,
+      "answerable_recall": 0.0,
+      "refusable_false_accept": 0.0
+    }
+  ]
+}

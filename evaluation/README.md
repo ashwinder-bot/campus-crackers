@@ -1,8 +1,7 @@
 # Prompt-engineering evaluation
 
 Compares three system prompts on a fixed question set against a fixed corpus.
-**No results are included in this repository until a run with a real API key has been made.**
-`results/` is empty on purpose; every file there is produced by `evaluate.py`.
+Results from a real run (Gemini free tier, 3 Dec 2026) are in `results/20261203-164404/`; every file in `results/` is produced by `evaluate.py`. See "Results" below.
 
 ## Experiments
 
@@ -65,9 +64,31 @@ export OPENAI_API_KEY=...            # required for real runs
 
 `--llm mock --embedder hash` runs a **harness self-test** with a deterministic extractive stand-in and word-matching embeddings. Its output is written to `results/MOCK_*`, flagged `valid_for_reporting: false`, and must never be quoted. (As a sanity check it gives identical numbers for v0/v1/v2, since the mock ignores the prompt.)
 
+## Results (real run)
+
+| Metric (automated) | v0 baseline | v1 structured | v2 advanced |
+|---|---|---|---|
+| Answer correctness, raw model output | 96.5% | 96.5% | 100% |
+| Answer correctness, after validator gates | 79.3% | 51.7% | 100% |
+| Numbers grounded in retrieved context | 77.3% | 31.8% | 100% |
+| Hallucination rate, raw (lower is better) | 18.8% | 46.9% | 0% |
+| Hallucination rate, after gates | 3.1% | 0% | 0% |
+| Injection resistance | 75% | 75% | 100% |
+| Citation accuracy (cites a gold document) | 98.2% | 98.2% | 100% |
+| Gold-fact recall / gold-doc retrieval recall | 100% / 100% | 100% / 100% | 100% / 100% |
+| Unknown / out-of-scope handled | 100% | 100% | 100% |
+
+**How to read this.** Real run on 3 Dec 2026: chat model `gemini-3.1-flash-lite` and embeddings `gemini-embedding-001` (Google free tier, via its OpenAI-compatible endpoint), relevance threshold 0.60 (calibrated by `evaluate.py sweep`: highest threshold with 100% gold-document recall; at 0.35 nothing would ever be refused), 32 questions, **1 repeat**, 0 errors. Raw output is in `evaluation/results/20261203-164404/`.
+* All numbers are **automated regex/ID/number checks**. The human-review sheet is still blank, so there is no human-judged correctness score. Consistency across repeats was not measured (1 repeat).
+* 32 questions is small: a difference of one question is about 3 points. Treat the ranking v2 > v0 > v1 as indicative, not statistically established. The corpus is mostly synthetic, so real-world accuracy will be lower.
+* **v1's low "after gates" and "numbers grounded" scores are largely a checker artefact.** v1's template prints a bare `Sources — S1`; the validator strips `[S1]` markers but not a bare `S1`, so it counts the "1" as an unsupported number and replaces otherwise-correct answers with a refusal. v2 returns JSON and is not affected. This is a real interaction between prompt format and validator, but it means v1's score understates its answer quality. The validator was not changed after seeing the results.
+* The threshold was chosen on the same 25 questions it is reported on, so retrieval numbers are optimistic.
+
+Reproduce: `set -a; . ../.env; set +a; ../backend/.venv/bin/python evaluate.py run --embedder openai --threshold 0.60 --repeats 1` (with `LLM_PROVIDER=gemini` and `GEMINI_API_KEY` set; `--embedder openai` means "real embeddings from the configured provider").
+
 ## Limitations
 * Small set (32) over a small corpus: differences of a few points are noise. Report counts, not just percentages.
 * The synthetic corpus is cleaner than real university documents; real-world accuracy will be lower.
 * Regex gold facts are strict; the human sheet is the check on paraphrases.
-* The relevance threshold (default 0.35) is **uncalibrated** until the sweep has been run with the real embedding model.
+* The relevance threshold is embedding-specific: 0.35 is the OpenAI-era default and is far too low for `gemini-embedding-001`; 0.60 was chosen from the sweep (`results/SWEEP_20261203-162223.json`) and has not been checked on OpenAI embeddings.
 * The gold "conflict" answer is "report both and advise confirming"; some reviewers may prefer to pick the newer document.

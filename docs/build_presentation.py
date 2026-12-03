@@ -169,7 +169,7 @@ def make_arch_diagram():
         (660, 560, 880, 640, '#E0E7FF', 'Code Validator',      'Citations · Numbers'),
         (1280, 420, 1500, 500, '#F3E8FF', 'SQLite DB',         'Chats · Docs · Feedback'),
         (60,  420, 280, 500, '#DBEAFE', 'Ingestion Pipeline',  'Web · PDF · DOCX · TXT'),
-        (60,  260, 280, 340, '#E0E7FF', 'OpenAI Embeddings',   'text-embedding-3-small'),
+        (60,  260, 280, 340, '#E0E7FF', 'Gemini Embeddings',   'gemini-embedding-001'),
     ]
 
     for x1, y1, x2, y2, color, title, sub in boxes:
@@ -233,7 +233,7 @@ def make_tech_stack_image():
             'SQLAlchemy 2', 'SQLite', 'pytest (95 tests)'
         ]),
         (790, 40, 1090, 460, '#DCFCE7', '#16A34A', 'AI / RAG', [
-            'OpenAI GPT-4o-mini', 'text-embedding-3-small',
+            'Gemini 3.1 Flash-Lite', 'gemini-embedding-001',
             'ChromaDB (cosine)', 'LangChain (splitting only)',
             'Custom RAG pipeline', '3 prompt versions'
         ]),
@@ -587,7 +587,7 @@ stats_text = "📐 Backend: 1,843 lines (Python)  •  Frontend: 1,270 lines (Ty
 add_text_box(slide, Inches(1.2), Inches(6.1), Inches(10.8), Inches(0.4),
              stats_text, font_size=16, bold=True, color=DARK_NAVY, alignment=PP_ALIGN.CENTER)
 add_text_box(slide, Inches(1.2), Inches(6.5), Inches(10.8), Inches(0.4),
-             "Development assistant: Claude Code (Claude Sonnet 5.5)  •  AI tool: OpenAI API (gpt-4o-mini + text-embedding-3-small)",
+             "Development assistant: Claude Code (Claude Sonnet 5.5)  •  AI tool: Google Gemini API (gemini-3.1-flash-lite + gemini-embedding-001); OpenAI also supported",
              font_size=13, color=GRAY, alignment=PP_ALIGN.CENTER)
 
 
@@ -913,7 +913,8 @@ verified = [
     "Feedback and analytics computed",
     "Prompt injection blocked",
     "Number grounding validated",
-    "Evaluation harness end-to-end (mock LLM)",
+    "Real Gemini run: 32 questions x 3 prompts, 0 errors",
+    "Prompt v2 best: 100% correct, 0% hallucination (auto)",
 ]
 for j, item in enumerate(verified):
     add_text_box(slide, Inches(1.1), Inches(2.5 + j * 0.42), Inches(5), Inches(0.35),
@@ -922,14 +923,13 @@ for j, item in enumerate(verified):
 # Not verified column
 add_shape(slide, Inches(6.8), Inches(1.8), Inches(5.5), Inches(5.2), RGBColor(0xFE, 0xF2, 0xF2))
 add_text_box(slide, Inches(7.1), Inches(1.9), Inches(5), Inches(0.4),
-             "⏳  PENDING (needs OpenAI key)", font_size=22, bold=True, color=RED_ACCENT)
+             "⏳  NOT YET DONE", font_size=22, bold=True, color=RED_ACCENT)
 
 pending = [
-    "Any call to OpenAI API",
-    "Real embedding quality",
-    "Real answer quality",
-    "0.35 threshold calibration",
-    "v0/v1/v2 prompt comparison results",
+    "Human-judged answer quality",
+    "More than 1 repeat (n=32 is small)",
+    "Threshold 0.60 tuned on same set",
+    "OpenAI models (only Gemini was run)",
     "OCR for scanned PDFs (6 of 12)",
     "Visual UI inspection in browser",
 ]

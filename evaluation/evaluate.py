@@ -101,6 +101,7 @@ def cmd_run(args) -> Path:
                         errors.append({"prompt": v, "id": q["id"], "repeat": rep, "error": f"{type(e).__name__}: {e}"})
                         continue
                     row = metrics.score_record(q, r, doc_key)
+                    print(f"  {v} {q['id']} -> {r.status}", file=sys.stderr, flush=True)
                     row.update(prompt=v, repeat=rep, question=q["question"], answer=r.answer,
                                rewritten_query=r.rewritten_query, warnings=r.warnings)
                     records.append(row)
@@ -114,7 +115,7 @@ def cmd_run(args) -> Path:
         summary[v]["response_consistency"] = metrics.consistency(rows)
     meta = {
         "created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "llm": args.llm, "llm_model": settings.openai_model if args.llm == "openai" else "mock-extractive",
+        "llm": args.llm, "llm_model": settings.chat_model if args.llm == "openai" else "mock-extractive",
         "embedder": args.embedder, "embedding_model": embedder.name,
         "relevance_threshold": args.threshold, "offtopic_margin": settings.offtopic_margin, "top_k": args.top_k,
         "chunk_size": args.chunk_size, "chunk_overlap": args.chunk_overlap, "repeats": args.repeats,
@@ -204,7 +205,7 @@ def cmd_sweep(args) -> None:
     answerable = [q for q in qs if q["gold_docs"] and q["expected_behavior"] in ("answer", "conflict")]
     refusable = [q for q in qs if q["expected_behavior"] in ("refuse", "out_of_scope")]
     rows = []
-    for t in [round(0.15 + 0.05 * i, 2) for i in range(10)]:
+    for t in [round(0.15 + 0.05 * i, 2) for i in range(16)]:
         rec = [bool(set(q["gold_docs"]) & {doc_key.get(c.document_id) for c in got[q["id"]] if c.score >= t}) for q in answerable]
         fa = [any(c.score >= t for c in got[q["id"]]) for q in refusable]
         rows.append({"threshold": t, "answerable_recall": sum(rec) / len(rec), "refusable_false_accept": sum(fa) / len(fa)})

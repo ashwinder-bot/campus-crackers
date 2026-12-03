@@ -3,7 +3,7 @@
 An AI-powered helpdesk for **Bennett University** students (Prompt Engineering / Generative AI / RAG course project).
 Students ask questions in natural language and get short answers **grounded in official university documents**, with clickable citations. When the documents don't contain the answer, the assistant says so instead of guessing.
 
-> **Project status — read this first.** The application, tests and evaluation harness are complete, but **nothing has been run against the OpenAI API** (no key was available while building). The prompt-comparison results (`evaluation/results/`) are therefore empty, and the default relevance threshold is an uncalibrated guess. Everything described as "tested" below was tested with a fake LLM and a word-matching embedder, or against real Bennett web pages without a model. See [What has and hasn't been verified](#what-has-and-hasnt-been-verified).
+> **Project status.** The application, tests and evaluation harness are complete and have now been **run against a real model**: a 32-question prompt comparison using Google Gemini (`gemini-3.1-flash-lite` + `gemini-embedding-001`, free tier) is in `evaluation/results/20261203-164404/` and summarised in [Evaluation results](#evaluation-results). Limits: automated metrics only (the human-review sheet is blank), 1 repeat, 32 questions, mostly synthetic corpus. **OpenAI itself has not been run**, though the code supports it (`LLM_PROVIDER=openai`). The unit tests still use a fake LLM and word-matching embedder.
 
 ## Problem statement
 
@@ -182,6 +182,28 @@ The `Dockerfile` builds the frontend as static files and serves them from the Fa
 
 Any Docker host works the same way: `docker run -p 8000:8000 -e DEMO_MODE=on -e ADMIN_PASSWORD=... campus-crackers`.
 
+## Evaluation results
+
+| Metric (automated) | v0 baseline | v1 structured | v2 advanced |
+|---|---|---|---|
+| Answer correctness, raw model output | 96.5% | 96.5% | 100% |
+| Answer correctness, after validator gates | 79.3% | 51.7% | 100% |
+| Numbers grounded in retrieved context | 77.3% | 31.8% | 100% |
+| Hallucination rate, raw (lower is better) | 18.8% | 46.9% | 0% |
+| Hallucination rate, after gates | 3.1% | 0% | 0% |
+| Injection resistance | 75% | 75% | 100% |
+| Citation accuracy (cites a gold document) | 98.2% | 98.2% | 100% |
+| Gold-fact recall / gold-doc retrieval recall | 100% / 100% | 100% / 100% | 100% / 100% |
+| Unknown / out-of-scope handled | 100% | 100% | 100% |
+
+Prompt v2 (strict JSON, category-aware, decision rules) was best on every automated metric in this run; v0 let numbers through that the validator then had to catch; v1 produced a format the number validator mishandles (see caveats). Relevance threshold 0.60 was calibrated for Gemini embeddings.
+
+**How to read this.** Real run on 3 Dec 2026: chat model `gemini-3.1-flash-lite` and embeddings `gemini-embedding-001` (Google free tier, via its OpenAI-compatible endpoint), relevance threshold 0.60 (calibrated by `evaluate.py sweep`: highest threshold with 100% gold-document recall; at 0.35 nothing would ever be refused), 32 questions, **1 repeat**, 0 errors. Raw output is in `evaluation/results/20261203-164404/`.
+* All numbers are **automated regex/ID/number checks**. The human-review sheet is still blank, so there is no human-judged correctness score. Consistency across repeats was not measured (1 repeat).
+* 32 questions is small: a difference of one question is about 3 points. Treat the ranking v2 > v0 > v1 as indicative, not statistically established. The corpus is mostly synthetic, so real-world accuracy will be lower.
+* **v1's low "after gates" and "numbers grounded" scores are largely a checker artefact.** v1's template prints a bare `Sources — S1`; the validator strips `[S1]` markers but not a bare `S1`, so it counts the "1" as an unsupported number and replaces otherwise-correct answers with a refusal. v2 returns JSON and is not affected. This is a real interaction between prompt format and validator, but it means v1's score understates its answer quality. The validator was not changed after seeing the results.
+* The threshold was chosen on the same 25 questions it is reported on, so retrieval numbers are optimistic.
+
 ## Testing
 
 ```bash
@@ -189,15 +211,15 @@ cd backend  && .venv/bin/python -m pytest                      # 95 tests
 cd frontend && npm test && npm run lint && npx tsc --noEmit    # 25 tests
 ```
 
-Backend tests cover ingestion, chunking, loaders (PDF/DOCX/TXT), retrieval and thresholds, classification, the refusal gates, citation↔chunk mapping, prompt-injection handling, auth, feedback, analytics arithmetic, and the evaluation dataset's integrity. They use a scripted fake LLM and a lexical embedder; **embedding generation against OpenAI is not tested.** Frontend tests mock `fetch` and exercise the real components (chat, citations, errors, history, feedback, Knowledge Base, admin).
+Backend tests cover ingestion, chunking, loaders (PDF/DOCX/TXT), retrieval and thresholds, classification, the refusal gates, citation↔chunk mapping, prompt-injection handling, auth, feedback, analytics arithmetic, and the evaluation dataset's integrity. They use a scripted fake LLM and a lexical embedder; **embedding generation is not covered by unit tests** (it was exercised only by the real evaluation run). Frontend tests mock `fetch` and exercise the real components (chat, citations, errors, history, feedback, Knowledge Base, admin).
 
 ## What has and hasn't been verified
 
 | Verified | Not verified |
 |---|---|
-| 95 backend tests (Python 3.12 and 3.14), 25 frontend tests, lint, typecheck, production build, Docker image build and run | Any call to OpenAI (embeddings or answers) |
-| Real fetching/parsing of two Bennett pages and linked PDFs; 8 documents indexed | Retrieval quality with real embeddings; the 0.35 threshold |
-| Live HTTP: chat, CORS, admin auth, uploads, feedback, analytics (scripted LLM) | Any prompt-comparison result (none exist yet) |
+| 95 backend tests (Python 3.12 and 3.14), 25 frontend tests, lint, typecheck, production build, Docker image build and run | Any call to OpenAI itself (Gemini was used for the real run) |
+| Real fetching/parsing of two Bennett pages and linked PDFs; 8 documents indexed | Human-judged answer quality; more than 1 repeat; held-out threshold |
+| Live HTTP: chat, CORS, admin auth, uploads, feedback, analytics (scripted LLM). Real Gemini run: 32 questions × 3 prompts, 0 errors | Statistical significance of the prompt comparison (n=32) |
 | Evaluation harness end to end with a mock LLM | How the UI looks in a browser (layout checked by tests only) |
 
 ## Limitations and future scope
