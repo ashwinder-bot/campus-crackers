@@ -13,7 +13,7 @@ router = APIRouter()
 def health(settings: Settings = Depends(get_settings), store: VectorStore = Depends(_store)):
     return {
         "status": "ok",
-        "openai_configured": bool(settings.openai_api_key),
+        "openai_configured": bool(settings.api_key),
         "embedding_backend": "hash (demo)" if demo.demo_active(settings) else settings.embedding_backend,
         "indexed_chunks": store.count(),
         "admin_enabled": bool(settings.admin_password),

@@ -67,7 +67,7 @@ def _build_services() -> Services:
     store = _store()
     llm = None
     pipeline = None
-    if s.openai_api_key:
+    if s.api_key:
         llm = build_llm(s)
         pipeline = RagPipeline(s, Retriever(embedder, store, s.top_k, s.relevance_threshold), llm)
     return Services(embedder, store, llm, pipeline)

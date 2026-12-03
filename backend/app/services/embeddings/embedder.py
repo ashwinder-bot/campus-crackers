@@ -15,12 +15,13 @@ class Embedder(Protocol):
 
 
 class OpenAIEmbedder:
-    def __init__(self, api_key: str, model: str, batch_size: int = 100):
+    def __init__(self, api_key: str, model: str, batch_size: int = 100, base_url: str | None = None,
+                 key_name: str = "OPENAI_API_KEY"):
         from openai import OpenAI
 
         if not api_key:
-            raise RuntimeError("OPENAI_API_KEY is not set; cannot generate embeddings.")
-        self._client = OpenAI(api_key=api_key)
+            raise RuntimeError(f"{key_name} is not set; cannot generate embeddings.")
+        self._client = OpenAI(api_key=api_key, base_url=base_url, max_retries=6)
         self.name = model
         self._batch = batch_size
 
@@ -76,4 +77,4 @@ class HashEmbedder:
 def build_embedder(settings: Settings) -> Embedder:
     if settings.embedding_backend == "hash":
         return HashEmbedder()
-    return OpenAIEmbedder(settings.openai_api_key, settings.embedding_model)
+    return OpenAIEmbedder(settings.api_key, settings.embed_model, base_url=settings.base_url, key_name=settings.key_env_name)

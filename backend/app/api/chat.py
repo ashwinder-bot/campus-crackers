@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.api.deps import Services, get_services
+from app.core.config import get_settings
 from app.database.session import get_db
 from app.models.db import Conversation, Message
 from app.schemas.chat import ChatRequest, ChatResponse
@@ -12,7 +13,7 @@ router = APIRouter(tags=["chat"])
 @router.post("/chat", response_model=ChatResponse)
 def chat(req: ChatRequest, db: Session = Depends(get_db), svc: Services = Depends(get_services)):
     if svc.pipeline is None:
-        raise HTTPException(503, "OPENAI_API_KEY is not configured; the assistant cannot answer yet.")
+        raise HTTPException(503, f"{get_settings().key_env_name} is not configured; the assistant cannot answer yet.")
     if req.conversation_id is not None:
         conv = db.get(Conversation, req.conversation_id)
         if not conv:

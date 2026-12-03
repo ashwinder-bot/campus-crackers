@@ -3,12 +3,19 @@ from functools import lru_cache
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
+GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=(".env", "../.env"), extra="ignore")
 
+    llm_provider: str = "openai"  # openai | gemini (Gemini via its OpenAI-compatible endpoint, free tier available)
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
     embedding_model: str = "text-embedding-3-small"
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-2.5-flash"
+    gemini_embedding_model: str = "gemini-embedding-001"
     embedding_backend: str = "openai"  # openai | hash
 
     chroma_persist_directory: str = "./data/chroma"
@@ -36,6 +43,26 @@ class Settings(BaseSettings):
     allowed_ingest_hosts: str = "bennett.edu.in,www.bennett.edu.in,d2xwywryb7yxbo.cloudfront.net"
     max_upload_mb: int = 15
     cors_origins: str = "http://localhost:3000"
+
+    @property
+    def api_key(self) -> str:
+        return self.gemini_api_key if self.llm_provider == "gemini" else self.openai_api_key
+
+    @property
+    def chat_model(self) -> str:
+        return self.gemini_model if self.llm_provider == "gemini" else self.openai_model
+
+    @property
+    def embed_model(self) -> str:
+        return self.gemini_embedding_model if self.llm_provider == "gemini" else self.embedding_model
+
+    @property
+    def base_url(self) -> str | None:
+        return GEMINI_BASE_URL if self.llm_provider == "gemini" else None
+
+    @property
+    def key_env_name(self) -> str:
+        return "GEMINI_API_KEY" if self.llm_provider == "gemini" else "OPENAI_API_KEY"
 
     @property
     def allowed_hosts(self) -> set[str]:
