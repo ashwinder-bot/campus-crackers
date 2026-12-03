@@ -1,3 +1,4 @@
+import logging
 from contextlib import asynccontextmanager
 from pathlib import Path
 
@@ -22,6 +23,15 @@ async def lifespan(_: FastAPI):
 
         with _factory()() as db:
             demo.seed_demo_corpus(db, store, demo.demo_settings(settings))
+    elif demo.auto_real_mode(settings):  # real Gemini/OpenAI mode on a fresh deploy: seed the labelled sample corpus
+        from app.database.session import _factory
+        from app.services.embeddings.embedder import build_embedder
+
+        try:
+            with _factory()() as db:
+                demo.seed_demo_corpus(db, store, settings, build_embedder(settings))
+        except Exception:  # never block startup; documents can still be added from the Admin page
+            logging.getLogger(__name__).exception("seeding the sample corpus failed")
     yield
 
 

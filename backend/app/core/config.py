@@ -16,6 +16,7 @@ class Settings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.1-flash-lite"
     gemini_embedding_model: str = "gemini-embedding-001"
+    gemini_fallback_model: str = "gemini-3.5-flash-lite"  # used only if the main model returns a 5xx / is unavailable
     embedding_backend: str = "openai"  # openai | hash
 
     chroma_persist_directory: str = "./data/chroma"
@@ -51,6 +52,10 @@ class Settings(BaseSettings):
     @property
     def chat_model(self) -> str:
         return self.gemini_model if self.llm_provider == "gemini" else self.openai_model
+
+    @property
+    def fallback_model(self) -> str | None:
+        return self.gemini_fallback_model or None if self.llm_provider == "gemini" else None
 
     @property
     def embed_model(self) -> str:

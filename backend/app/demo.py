@@ -29,7 +29,15 @@ _STOP = set("what which does with that this have from your about when where ther
 
 
 def demo_active(settings: Settings) -> bool:
-    return settings.demo_mode.strip().lower() in ("on", "true", "1", "yes")
+    mode = settings.demo_mode.strip().lower()
+    if mode == "auto":  # offline demo only when no API key is configured; with a key, run for real
+        return not settings.api_key
+    return mode in ("on", "true", "1", "yes")
+
+
+def auto_real_mode(settings: Settings) -> bool:
+    """DEMO_MODE=auto with a key set: real model, but seed the sample corpus so a fresh deploy isn't empty."""
+    return settings.demo_mode.strip().lower() == "auto" and bool(settings.api_key)
 
 
 def demo_settings(settings: Settings) -> Settings:
@@ -63,7 +71,7 @@ class ExtractiveStandInLLM:
         return text
 
 
-def seed_demo_corpus(db: Session, store: VectorStore, settings: Settings) -> int:
+def seed_demo_corpus(db: Session, store: VectorStore, settings: Settings, embedder=None) -> int:
     """Index the labelled sample corpus (2 real page snapshots + synthetic documents). Idempotent."""
     if (db.scalar(select(func.count()).select_from(Document)) or 0) > 0 and store.count() > 0:
         return 0
@@ -71,7 +79,7 @@ def seed_demo_corpus(db: Session, store: VectorStore, settings: Settings) -> int
     manifest_path = root / "manifest.json"
     if not manifest_path.is_file():
         raise RuntimeError(f"DEMO_MODE=on but the sample corpus was not found at {root} (set DEMO_CORPUS_DIR).")
-    embedder, n = HashEmbedder(), 0
+    embedder, n = embedder or HashEmbedder(), 0
     for key, m in json.loads(manifest_path.read_text()).items():
         doc = index_document(
             db, embedder, store, settings, title=m["title"], pages=loaders.load_txt((root / m["file"]).read_bytes()),

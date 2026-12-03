@@ -92,3 +92,10 @@ def test_static_site_is_served_next_to_the_api(tmp_path, monkeypatch):
     assert "HOME" in c.get("/").text and "ABOUT" in c.get("/about/").text
     assert c.get("/api/health").headers["content-type"].startswith("application/json")  # API routes win over the static mount
     assert c.get("/api/does-not-exist").status_code == 404
+
+
+def test_auto_mode_is_demo_only_without_a_key():
+    assert demo.demo_active(Settings(demo_mode="auto", _env_file=None))
+    keyed = Settings(demo_mode="auto", llm_provider="gemini", gemini_api_key="k", _env_file=None)
+    assert not demo.demo_active(keyed) and demo.auto_real_mode(keyed)
+    assert not demo.auto_real_mode(Settings(demo_mode="off", gemini_api_key="k", _env_file=None))

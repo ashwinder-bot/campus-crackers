@@ -1,6 +1,7 @@
 # Render Blueprint: New > Blueprint > pick this repo > Apply. Free plan, one Docker web service.
-# Starts in OFFLINE DEMO mode (no OpenAI key needed). The free plan has an ephemeral disk and sleeps
-# when idle, so data resets on restart; demo mode re-seeds its sample corpus automatically.
+# DEMO_MODE=auto: with no key it runs the OFFLINE DEMO; once GEMINI_API_KEY is set in the dashboard it runs for
+# real (Gemini) and seeds the labelled sample corpus. The free plan has an ephemeral disk and sleeps when idle,
+# so data resets on restart; the sample corpus is re-seeded automatically (add real documents via /admin).
 services:
   - type: web
     name: campus-crackers
@@ -10,6 +11,12 @@ services:
     healthCheckPath: /api/health
     envVars:
       - key: DEMO_MODE
-        value: "on"
+        value: "auto"
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: RELEVANCE_THRESHOLD
+        value: "0.60"
+      - key: GEMINI_API_KEY
+        sync: false           # paste your key in the Render dashboard; never commit it
       - key: ADMIN_PASSWORD
         generateValue: true   # random; read it in the Render dashboard > Environment
