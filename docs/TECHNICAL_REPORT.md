@@ -30,8 +30,8 @@ Ingestion accepts PDF, DOCX, TXT (validated by extension *and* content, size-lim
 
 | Layer | Choice |
 |---|---|
-| Answer model | OpenAI `gpt-4o-mini` (default, configurable), temperature 0 — **not yet run** |
-| Embeddings | OpenAI `text-embedding-3-small` (default, configurable) — **not yet run** |
+| Answer model | Google `gemini-3.1-flash-lite` (used for the real run; free tier) or OpenAI `gpt-4o-mini` (supported, not run); temperature 0; switch with `LLM_PROVIDER` |
+| Embeddings | Google `gemini-embedding-001` (used for the real run) or OpenAI `text-embedding-3-small` (supported, not run) |
 | Vector DB | ChromaDB (persistent, cosine) |
 | Backend | Python, FastAPI, Pydantic v2, SQLAlchemy 2 (SQLite; PostgreSQL by changing `DATABASE_URL`) |
 | Frontend | Next.js 16 (App Router), TypeScript, Tailwind CSS 4, Lucide, react-markdown |
@@ -53,7 +53,7 @@ Three system prompts are kept side by side; the user-message scaffolding (fenced
 
 A fourth, small prompt rewrites follow-up questions into standalone search queries.
 
-**Why these changes.** The baseline asks for citations but gives code no way to check them; it forbids invented numbers but nothing verifies that. v1 and v2 were designed to make those claims checkable. **They were designed from known failure modes of the baseline, not from observed failures of a live model — no live comparison has been run yet.** The reasoning behind each version is recorded in the iteration log (Milestone 2, section 3).
+**Why these changes.** The baseline asks for citations but gives code no way to check them; it forbids invented numbers but nothing verifies that. v1 and v2 were designed to make those claims checkable. **They were designed from known failure modes of the baseline, not from observed failures of a live model; the live comparison in section 5.4 was run afterwards and did not change them.** The reasoning behind each version is recorded in the iteration log (Milestone 2, section 3).
 
 ## 5. Test results
 
